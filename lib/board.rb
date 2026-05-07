@@ -1,3 +1,11 @@
+require_relative 'position'
+require_relative 'pieces/rook'
+require_relative 'pieces/knight'
+require_relative 'pieces/bishop'
+require_relative 'pieces/queen'
+require_relative 'pieces/king'
+require_relative 'pieces/pawn'
+
 class Board
   SIZE = 8
 
@@ -25,5 +33,38 @@ class Board
     grid[start_pos.row][start_pos.col] = nil
 
     piece.position = end_pos
+  end
+
+  # =========================
+  # ADD THIS METHOD HERE
+  # =========================
+  def setup
+    # White pieces
+    place_piece(Rook.new(:white), Position.new(7, 0))
+    place_piece(Knight.new(:white), Position.new(7, 1))
+    place_piece(Bishop.new(:white), Position.new(7, 2))
+    place_piece(Queen.new(:white), Position.new(7, 3))
+    place_piece(King.new(:white), Position.new(7, 4))
+    place_piece(Bishop.new(:white), Position.new(7, 5))
+    place_piece(Knight.new(:white), Position.new(7, 6))
+    place_piece(Rook.new(:white), Position.new(7, 7))
+
+    8.times do |col|
+      place_piece(Pawn.new(:white), Position.new(6, col))
+    end
+
+    # Black pieces
+    place_piece(Rook.new(:black), Position.new(0, 0))
+    place_piece(Knight.new(:black), Position.new(0, 1))
+    place_piece(Bishop.new(:black), Position.new(0, 2))
+    place_piece(Queen.new(:black), Position.new(0, 3))
+    place_piece(King.new(:black), Position.new(0, 4))
+    place_piece(Bishop.new(:black), Position.new(0, 5))
+    place_piece(Knight.new(:black), Position.new(0, 6))
+    place_piece(Rook.new(:black), Position.new(0, 7))
+
+    8.times do |col|
+      place_piece(Pawn.new(:black), Position.new(1, col))
+    end
   end
 end
