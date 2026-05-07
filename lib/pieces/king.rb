@@ -1,3 +1,6 @@
+require_relative 'piece'
+require_relative '../movement/stepping'
+
 class King < Piece
   include Stepping
 

@@ -35,6 +35,23 @@ class Board
     piece.position = end_pos
   end
 
+  def render
+    puts "  a b c d e f g h"
+
+    SIZE.times do |row|
+      print "#{SIZE - row} "
+
+      SIZE.times do |col|
+        piece = grid[row][col]
+        print "#{piece_symbol(piece)} "
+      end
+
+      puts "#{SIZE - row}"
+    end
+
+    puts "  a b c d e f g h"
+  end
+
   # =========================
   # ADD THIS METHOD HERE
   # =========================
@@ -66,5 +83,24 @@ class Board
     8.times do |col|
       place_piece(Pawn.new(:black), Position.new(1, col))
     end
+  end
+
+  private
+
+  def piece_symbol(piece)
+    return "." unless piece
+
+    symbol =
+      case piece
+      when King then "K"
+      when Queen then "Q"
+      when Rook then "R"
+      when Bishop then "B"
+      when Knight then "N"
+      when Pawn then "P"
+      else "?"
+      end
+
+    piece.color == :white ? symbol : symbol.downcase
   end
 end

@@ -1,3 +1,5 @@
+require_relative 'piece'
+
 class Pawn < Piece
   def valid_moves(board)
     moves = []
