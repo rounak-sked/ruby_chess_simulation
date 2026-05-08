@@ -14,4 +14,8 @@ class Rook < Piece
   def valid_moves(board)
     moves_in_directions(board, DIRECTIONS)
   end
+
+  def symbol
+    color == :white ? "R" : "r"
+  end
 end

@@ -13,4 +13,8 @@ class Piece
   def enemy?(other_piece)
     other_piece && other_piece.color != color
   end
+
+  def symbol
+    "?"
+  end
 end

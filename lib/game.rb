@@ -1,76 +1,149 @@
 require_relative 'board'
+require_relative 'player'
+require_relative 'position'
+
 class Game
-  attr_reader :board, :current_turn
+  attr_reader :board
 
   def initialize
     @board = Board.new
     @board.setup
-    @current_turn = :white
-  end
 
-  def switch_turn
-    @current_turn =
-      @current_turn == :white ? :black : :white
+    @player_a = Player.new("Team A", :white)
+    @player_b = Player.new("Team B", :black)
+
+    @current_player = @player_a
   end
 
   def play
     loop do
-      board.render
-      puts "#{current_turn}'s turn"
-      print "Enter move (e.g. e2 e4) or 'quit': "
+      system("clear") || system("cls")
 
-      input = STDIN.gets
-      break if input.nil?
+      display_header
+      display_board
+      display_turn_message
 
-      input = input.strip
-      break if input.downcase == "quit"
+      print "Enter move (example: e2 e4) OR type 'exit': "
 
-      start_str, end_str = input.split
+      input = gets.chomp.strip
 
-      unless start_str && end_str
-        puts "Please enter a move like e2 e4"
-        next
+      break if input.downcase == "exit"
+
+      begin
+        start_pos, end_pos = parse_input(input)
+
+        piece = board.piece_at(start_pos)
+
+        if piece.nil?
+          puts "No piece found at starting position"
+          pause
+          next
+        end
+
+        if piece.color != @current_player.color
+          puts "You can only move your own pieces"
+          pause
+          next
+        end
+
+        valid_moves = piece.valid_moves(board)
+
+        unless valid_moves.include?(end_pos)
+          puts "Invalid move for #{piece.class}"
+          pause
+          next
+        end
+
+        board.move_piece(start_pos, end_pos)
+
+        switch_turn
+
+      rescue => e
+        puts "Error: #{e.message}"
+        pause
       end
-
-      start_pos = parse_position(start_str)
-      end_pos = parse_position(end_str)
-
-      unless start_pos && end_pos
-        puts "Invalid coordinates. Use files a-h and ranks 1-8."
-        next
-      end
-
-      piece = board.piece_at(start_pos)
-
-      unless piece
-        puts "No piece at #{start_str}"
-        next
-      end
-
-      unless piece.color == current_turn
-        puts "That is not your piece"
-        next
-      end
-
-      unless piece.valid_moves(board).include?(end_pos)
-        puts "Illegal move"
-        next
-      end
-
-      board.move_piece(start_pos, end_pos)
-      switch_turn
     end
+
+    puts
+    puts "Game Ended"
   end
 
   private
 
-  def parse_position(input)
-    match = input.match(/\A([a-h])([1-8])\z/i)
-    return unless match
+  def switch_turn
+    @current_player =
+      @current_player == @player_a ? @player_b : @player_a
+  end
 
-    col = match[1].downcase.ord - "a".ord
-    row = Board::SIZE - match[2].to_i
+  def display_header
+    puts
+    puts "======================================="
+    puts "        RUBY CHESS SIMULATION"
+    puts "======================================="
+    puts
+    puts "Team A => WHITE Pieces (UPPERCASE)"
+    puts "Team B => BLACK Pieces (lowercase)"
+    puts
+  end
 
-    Position.new(row, col)
+  def display_turn_message
+    puts
+    puts "---------------------------------------"
+    puts "Next Move: #{@current_player.name}"
+    puts "---------------------------------------"
+    puts
+  end
+
+  def display_board
+    board.grid.each_with_index do |row, index|
+      print "#{8 - index} "
+
+      display_row = row.map do |piece|
+        piece.nil? ? "." : piece.symbol
+      end
+
+      puts display_row.join(" ")
+    end
+
+    puts "  a b c d e f g h"
+  end
+
+  def parse_input(input)
+    parts = input.split
+
+    raise "Invalid input format" unless parts.length == 2
+
+    start_pos = chess_to_position(parts[0])
+    end_pos = chess_to_position(parts[1])
+
+    [start_pos, end_pos]
+  end
+
+  def chess_to_position(chess_notation)
+    column_map = {
+      "a" => 0,
+      "b" => 1,
+      "c" => 2,
+      "d" => 3,
+      "e" => 4,
+      "f" => 5,
+      "g" => 6,
+      "h" => 7
+    }
+
+    col = column_map[chess_notation[0].downcase]
+    row = 8 - chess_notation[1].to_i
+
+    position = Position.new(row, col)
+
+    raise "Invalid board position" unless position.valid?
+
+    position
+  end
+
+  def pause
+    puts
+    print "Press Enter to continue..."
+    gets
   end
 end

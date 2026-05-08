@@ -18,4 +18,8 @@ class Knight < Piece
   def valid_moves(board)
     stepping_moves(board, DIRECTIONS)
   end
+
+  def symbol
+    color == :white ? "N" : "n"
+  end
 end

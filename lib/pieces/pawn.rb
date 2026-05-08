@@ -17,4 +17,8 @@ class Pawn < Piece
 
     moves
   end
+
+  def symbol
+    color == :white ? "P" : "p"
+  end
 end
